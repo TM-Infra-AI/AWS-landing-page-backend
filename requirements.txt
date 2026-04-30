@@ -1,5 +1,8 @@
 fastapi
-uvicorn
+uvicorn[standard]
 boto3
+botocore
+python-multipart
 python-dotenv
+requests
 jinja2
