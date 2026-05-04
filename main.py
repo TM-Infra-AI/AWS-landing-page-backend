@@ -22,6 +22,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "https://technologymindz.com",
+        "https://staging-da31-prachitglobal.wpcomstaging.com",
         "http://localhost:3000"  # For local testing
     ],
     allow_credentials=True,
@@ -156,7 +157,7 @@ async def submit_registration(request: Request, x_secret_key: str = Header(None)
     logger.info("=== NEW REGISTRATION REQUEST ===")
 
     # Validate secret key
-    if not x_secret_key or x_secret_key != SECRET_KEY:
+    if not x_secret_key or x_secret_key != l:
         logger.warning("Invalid or missing secret key")
         raise HTTPException(status_code=403, detail="Invalid or missing secret key")
 
@@ -179,6 +180,8 @@ async def submit_registration(request: Request, x_secret_key: str = Header(None)
 
     # Salesforce payload
     salesforce_payload = {
+        "appName": "Download Manager",
+        "appSource": "Azure Marketplace",
         "name": data.get("name"),
         "email": data.get("email"),
         "companyInformation": data.get("companyInformation"),
