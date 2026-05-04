@@ -110,15 +110,16 @@ def resolve_customer(token: str):
 
 
 # --- Check Entitlement ---
-def check_entitlement(customer_identifier: str):
-    """Check AWS Marketplace entitlement (subscription status)."""
+
+def check_entitlement(customer_identifier: str, product_code: str):
+    """Check AWS Marketplace entitlement (subscription status) for a specific product."""
     logger.info(f"=== CHECKING ENTITLEMENT ===")
     logger.info(f"Customer Identifier: {customer_identifier}")
-    
+    logger.info(f"Product Code: {product_code}")
     try:
         entitlement_client = boto3.client("marketplace-entitlement")
         response = entitlement_client.get_entitlements(
-            ProductCode=os.environ.get("AWS_PRODUCT_CODE", "TEST-PRODUCT-123"),
+            ProductCode=product_code,
             Filter={"CUSTOMER_IDENTIFIER": [customer_identifier]}
         )
 
@@ -171,7 +172,10 @@ async def submit_registration(request: Request, x_secret_key: str = Header(None)
 
     # AWS customer resolve
     aws_customer = resolve_customer(aws_token)
-    entitlement = check_entitlement(aws_customer.get("CustomerIdentifier"))
+    entitlement = check_entitlement(
+        aws_customer.get("CustomerIdentifier"),
+        aws_customer.get("ProductCode")
+    )
     entitlement_status = entitlement.get("status", "Unknown")
 
     logger.info("=== ENTITLEMENT CHECK COMPLETED ===")
